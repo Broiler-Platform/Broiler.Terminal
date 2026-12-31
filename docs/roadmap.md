@@ -1,6 +1,7 @@
 # Broiler.Terminal roadmap
 
-**Status:** Proposed. No runtime implementation exists yet.  
+**Status:** Proposed Preview 1 gates. An initial Graphics-to-Linux output path is available.
+
 **Planning rule:** Phases have evidence-based exit gates, not calendar promises.
 
 This roadmap delivers a terminal-output host for Broiler.UI first. Child-process/remote

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Broiler.Terminal.Graphics/Broiler.Terminal.Graphics.csproj" />
+    <ProjectReference Include="../../src/Broiler.Terminal.Linux/Broiler.Terminal.Linux.csproj" />
+  </ItemGroup>
+</Project>

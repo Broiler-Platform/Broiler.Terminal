@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Broiler.Terminal.Linux" />
+    <InternalsVisibleTo Include="Broiler.Terminal.Tests" />
+  </ItemGroup>
+</Project>

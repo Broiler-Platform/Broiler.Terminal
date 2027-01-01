@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BroilerGraphicsRoot Condition="'$(BroilerGraphicsRoot)' == ''">../../../Broiler.Graphics</BroilerGraphicsRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Broiler.Terminal/Broiler.Terminal.csproj" />
+    <ProjectReference Include="$(BroilerGraphicsRoot)/src/Broiler.Graphics/Broiler.Graphics.csproj" />
+  </ItemGroup>
+</Project>

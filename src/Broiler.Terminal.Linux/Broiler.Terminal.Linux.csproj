@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <BroilerNativeRoot Condition="'$(BroilerNativeRoot)' == ''">../../../Broiler.Native</BroilerNativeRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Broiler.Terminal/Broiler.Terminal.csproj" />
+    <ProjectReference Include="$(BroilerNativeRoot)/src/Broiler.Native.Linux/Broiler.Native.Linux.csproj" />
+  </ItemGroup>
+</Project>

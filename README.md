@@ -1,7 +1,69 @@
 # Broiler.Terminal
 
-> **Architecture draft.** This repository currently defines the intended component,
-> contracts, and delivery plan. It does not contain a runtime implementation yet.
+> **Initial output implementation.** A cell renderer and Graphics adapter are
+> available with Linux and Windows output backends. The design documents describe the broader Preview 1 plan.
+
+## Build and run
+
+Use the .NET 10 SDK with `Broiler.Graphics` and `Broiler.Native` checked out beside
+`Broiler.Terminal`. Broiler.Native needs the terminal bindings under
+`src/Broiler.Native.Linux/Terminal` and `src/Broiler.Native.Windows/Terminal`.
+Custom checkout locations can be passed as the `BroilerGraphicsRoot` and
+`BroilerNativeRoot` MSBuild properties.
+
+```sh
+dotnet build Broiler.Terminal.slnx
+dotnet run --no-build --project tests/Broiler.Terminal.Tests
+# Linux PTY check
+python3 tests/test_linux_pty.py
+```
+
+Applications can send the same `BRenderList` to an existing Graphics output and
+to `TerminalGraphicsOutput`. Give the terminal projection its own dimensions
+and cell metrics. Build the frame from the list before changing the recording.
+
+```csharp
+using Broiler.Terminal.Graphics;
+using Broiler.Terminal.Linux;
+
+// Inside a Linux application with a DEC-compatible terminal.
+await using var terminal = LinuxTerminal.Open(alternateScreen: true);
+var output = new TerminalGraphicsOutput(terminal, cellWidth: 8, cellHeight: 16);
+if (!LinuxTerminal.TryGetSize(out int columns, out int rows))
+    (columns, rows) = (80, 24); // Plain output dimensions when redirected.
+
+await output.PresentAsync(renderList, columns, rows, cancellationToken);
+```
+
+On Windows, use `Broiler.Terminal.Windows.WindowsTerminal.Open` and
+`WindowsTerminal.TryGetSize` in the same pattern. The backend queries the
+visible console window, enables VT processing and delayed wrapping for the
+session, then restores the original output mode on disposal. If the console
+rejects VT mode, the session uses plain output.
+
+From an attached Windows console with VT support, run the Windows smoke check
+after building. Run the second command from Command Prompt to check redirection.
+The output file should contain `Hello` followed by a single LF.
+
+```bat
+dotnet run --no-build --project tests/Broiler.Terminal.Windows.Tests
+dotnet run --no-build --project tests/Broiler.Terminal.Windows.Tests -- --redirected > terminal-output.txt
+```
+
+Plain snapshots are the default and are also used for redirected standard
+output. Linux also uses plain snapshots when `TERM` is missing or dumb. For plain output on any platform, use
+`TerminalSession.OpenPlain(stream)`. Alternate-screen output needs exclusive use of
+the attached terminal for the session's lifetime. Dispose the session to restore
+the primary screen. Enable `trueColor` only for a compatible frontend. Query size
+again when preparing a frame after resize. Both attached VT backends reject frames
+larger than the current terminal before writing.
+
+The projector uses cell-center coverage for opaque rectangles, rectangle
+strokes, and triangles. It supports rectangular clips and translation. Text
+occupies one cell per grapheme, with printable ASCII preserved and other
+graphemes shown as `?`. Font metrics and input are future work. Unsupported drawing commands, transforms, and partial alpha raise
+`NotSupportedException` before presentation. The adapter does not provide pixel
+surfaces or image resources. Keep a Graphics renderer for those operations.
 
 Broiler.Terminal is the cell-mode presentation component for Broiler. Its first job is
 to let a Broiler application render and receive input in an existing terminal: Windows

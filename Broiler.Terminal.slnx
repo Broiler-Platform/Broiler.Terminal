@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Broiler.Terminal.Graphics/Broiler.Terminal.Graphics.csproj" />
+    <Project Path="src/Broiler.Terminal.Linux/Broiler.Terminal.Linux.csproj" />
+    <Project Path="src/Broiler.Terminal.Windows/Broiler.Terminal.Windows.csproj" />
+    <Project Path="src/Broiler.Terminal/Broiler.Terminal.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Broiler.Terminal.Tests/Broiler.Terminal.Tests.csproj" />
+    <Project Path="tests/Broiler.Terminal.Windows.Tests/Broiler.Terminal.Windows.Tests.csproj" />
+  </Folder>
+</Solution>

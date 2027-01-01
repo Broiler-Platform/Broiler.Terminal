@@ -6,7 +6,7 @@ namespace Broiler.Terminal;
 /// <summary>Serializes frame presentation and owns any alternate-screen changes.</summary>
 public sealed class TerminalSession : IAsyncDisposable
 {
-    private readonly Stream output;
+    private readonly Func<string, CancellationToken, ValueTask> send;
     private readonly bool alternateScreen;
     private readonly bool trueColor;
     private readonly Action<TerminalFrame>? validateTarget;
@@ -18,12 +18,14 @@ public sealed class TerminalSession : IAsyncDisposable
 
     internal TerminalSession(Stream output, bool alternateScreen, bool trueColor,
         Action<TerminalFrame>? validateTarget = null, Action? release = null)
+        : this(CreateStreamSender(output), alternateScreen, trueColor, validateTarget, release)
     {
-        ArgumentNullException.ThrowIfNull(output);
-        if (!output.CanWrite)
-            throw new ArgumentException("The terminal output stream must be writable.", nameof(output));
+    }
 
-        this.output = output;
+    internal TerminalSession(Func<string, CancellationToken, ValueTask> send, bool alternateScreen, bool trueColor,
+        Action<TerminalFrame>? validateTarget = null, Action? release = null)
+    {
+        this.send = send;
         this.alternateScreen = alternateScreen;
         this.trueColor = trueColor;
         this.validateTarget = validateTarget;
@@ -48,7 +50,7 @@ public sealed class TerminalSession : IAsyncDisposable
             // A write or flush can fail after modifying the terminal. Retry with a full repaint.
             committed = null;
             screenMayBeActive = alternateScreen;
-            await SendAsync(update, cancellationToken).ConfigureAwait(false);
+            await send(update, cancellationToken).ConfigureAwait(false);
             committed = frame;
         }
         finally
@@ -70,7 +72,7 @@ public sealed class TerminalSession : IAsyncDisposable
             try
             {
                 if (screenMayBeActive)
-                    await SendAsync("\x1b[0m\x1b[?1049l", CancellationToken.None).ConfigureAwait(false);
+                    await send("\x1b[0m\x1b[?1049l", CancellationToken.None).ConfigureAwait(false);
             }
             finally
             {
@@ -83,10 +85,17 @@ public sealed class TerminalSession : IAsyncDisposable
         }
     }
 
-    private async ValueTask SendAsync(string text, CancellationToken cancellationToken)
+    private static Func<string, CancellationToken, ValueTask> CreateStreamSender(Stream output)
     {
-        await output.WriteAsync(Encoding.ASCII.GetBytes(text), cancellationToken).ConfigureAwait(false);
-        await output.FlushAsync(cancellationToken).ConfigureAwait(false);
+        ArgumentNullException.ThrowIfNull(output);
+        if (!output.CanWrite)
+            throw new ArgumentException("The terminal output stream must be writable.", nameof(output));
+
+        return async (text, cancellationToken) =>
+        {
+            await output.WriteAsync(Encoding.ASCII.GetBytes(text), cancellationToken).ConfigureAwait(false);
+            await output.FlushAsync(cancellationToken).ConfigureAwait(false);
+        };
     }
 
     private static string EncodePlain(TerminalFrame frame)

@@ -1,6 +1,6 @@
 # Broiler.Terminal roadmap
 
-**Status:** Proposed Preview 1 gates. An initial Graphics-to-Linux output path is available.
+**Status:** Proposed Preview 1 gates. Initial Graphics-to-terminal output backends are available for Linux and Windows.
 
 **Planning rule:** Phases have evidence-based exit gates, not calendar promises.
 
